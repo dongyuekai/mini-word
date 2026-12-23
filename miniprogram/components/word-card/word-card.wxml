@@ -1,0 +1,26 @@
+<view class="wc-card {{compact ? 'wc-compact' : ''}}" bindtap="onTapCard" hover-class="wc-hover">
+  <view class="wc-left">
+    <view class="wc-title-line">
+      <text class="wc-word serif">
+        <text wx:for="{{displayParts}}" wx:key="index" class="{{item.hit ? 'wc-hit' : ''}}">{{item.text}}</text>
+      </text>
+      <text class="wc-cat wc-cat-{{item.category === '汉字' ? 'zi' : item.category === '词语' ? 'ci' : 'idiom'}}">{{item.category === '汉字' ? '字' : item.category === '词语' ? '词' : '成语'}}</text>
+      <text wx:if="{{item.readings.length > 1}}" class="wc-poly">多音</text>
+      <text wx:if="{{item.allusion}}" class="wc-allusion">典故</text>
+    </view>
+    <view class="wc-pinyin-line">
+      <text class="wc-pinyin">{{item.pinyin}}</text>
+      <text wx:if="{{mainPos}}" class="wc-pos">· {{mainPos}}</text>
+    </view>
+    <view wx:if="{{!compact}}" class="wc-gloss">{{item.gloss}}</view>
+  </view>
+
+  <view class="wc-actions">
+    <view class="wc-speak {{speaking ? 'wc-speak-on' : ''}}" catchtap="onSpeak" aria-label="朗读">
+      <image class="wc-speak-icon" src="/assets/{{speaking || loadingAudio ? 'speaker-on' : 'speaker'}}.png" mode="aspectFit" />
+    </view>
+    <view class="wc-fav" catchtap="onToggleFav" aria-label="收藏">
+      <image class="wc-fav-icon" src="/assets/{{isFav ? 'heart-on' : 'heart'}}.png" mode="aspectFit" />
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#F4F0E7",
+  "usingComponents": {
+    "word-card": "/components/word-card/word-card"
+  }
+}

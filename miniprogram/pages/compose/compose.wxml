@@ -1,0 +1,181 @@
+<view class="page-root compose-page">
+  <view class="c-header" style="padding-top: {{statusBarHeight + 12}}px;">
+    <view class="c-title-row">
+      <view>
+        <view class="c-title serif">造句工坊</view>
+        <view class="c-sub">词语在心 · 落笔成句 · 学以致用</view>
+      </view>
+      <view class="seal c-seal">句</view>
+    </view>
+  </view>
+
+  <!-- 今日练笔卡 -->
+  <view class="challenge-card">
+    <view class="ch-top">
+      <text class="ch-badge serif">今日练笔挑战</text>
+      <view class="ch-change" bindtap="nextPrompt">换个题目 ↻</view>
+    </view>
+    <view class="ch-word-row">
+      <view class="ch-word-box">
+        <text class="ch-word serif" data-id="{{dailyWord.id}}" bindtap="openWordDetail">{{dailyWord.word}}</text>
+        <text class="ch-pinyin">{{dailyWord.pinyin}}</text>
+      </view>
+      <view class="ch-speak" bindtap="speakDaily">
+        <image class="ch-spk-icon" src="/assets/{{dailySpeaking ? 'speaker-on' : 'speaker'}}.png" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="ch-prompt-title">题意：{{prompt.title}}</view>
+    <view class="ch-prompt-hint">{{prompt.hint}}</view>
+    <view class="ch-use-btn" bindtap="useDailyWord">就用这个词造句 →</view>
+  </view>
+
+  <!-- 第一步：选词 -->
+  <view class="step-section">
+    <view class="step-head">
+      <text class="step-num serif">壹</text>
+      <view class="section-heading step-title">选定目标词</view>
+      <view class="random-word" bindtap="randomWord">随机抽词</view>
+    </view>
+
+    <view class="pick-card paper-card">
+      <view class="pick-input-wrap">
+        <input
+          class="pick-input"
+          value="{{wordSearch}}"
+          placeholder="搜索词库中的字、词、成语（可输拼音）"
+          placeholder-class="pick-ph"
+          bindinput="onWordSearch"
+        />
+      </view>
+
+      <view wx:if="{{searchResults.length}}" class="pick-dropdown">
+        <view
+          wx:for="{{searchResults}}"
+          wx:key="id"
+          class="pd-item"
+          bindtap="pickSearchResult"
+          data-id="{{item.id}}"
+        >
+          <text class="pd-word serif">{{item.word}}</text>
+          <text class="pd-pinyin">{{item.pinyin}}</text>
+          <text class="pd-gloss">{{item.gloss}}</text>
+        </view>
+      </view>
+
+      <view class="sug-head">
+        <text class="sug-label">灵感词库</text>
+        <text class="sug-refresh" bindtap="refreshSuggestions">换一批 ↻</text>
+      </view>
+      <view class="sug-chips">
+        <view
+          wx:for="{{suggestions}}"
+          wx:key="id"
+          class="sug-chip {{selectedWord && selectedWord.id === item.id ? 'sug-chip-on' : ''}}"
+          bindtap="pickChipWord"
+          data-id="{{item.id}}"
+        >{{item.word}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第二步：造句编辑 -->
+  <view class="step-section" id="editorCard">
+    <view class="step-head">
+      <text class="step-num serif">贰</text>
+      <view class="section-heading step-title">落笔写一句</view>
+    </view>
+
+    <view class="editor-card paper-card">
+      <view wx:if="{{selectedWord}}" class="selected-word-bar">
+        <view class="swb-left" bindtap="openWordDetail" data-id="{{selectedWord.id}}">
+          <text class="swb-word serif">{{selectedWord.word}}</text>
+          <text class="swb-pinyin">{{selectedReading.pinyin}}</text>
+        </view>
+        <view class="swb-right">
+          <view class="swb-mini-btn" bindtap="speakSelected">读音</view>
+          <view class="swb-mini-btn" bindtap="openWordDetail">释义</view>
+        </view>
+      </view>
+      <view wx:if="{{selectedReading}}" class="selected-gloss">{{selectedReading.gloss}}</view>
+
+      <view class="tpl-label">灵感句式 · 点击起笔</view>
+      <view class="tpl-chips">
+        <view
+          wx:for="{{templates}}"
+          wx:key="label"
+          class="tpl-chip-w"
+          bindtap="applyTemplate"
+          data-index="{{index}}"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="ta-box">
+        <textarea
+          class="c-textarea"
+          value="{{draft}}"
+          maxlength="200"
+          auto-height
+          placeholder="在这里输入你的句子……"
+          placeholder-class="c-ta-ph"
+          bindinput="onDraftInput"
+          bindfocus="onEditorFocus"
+        />
+        <view class="ta-tools">
+          <view class="ta-tool-btn" bindtap="insertWordAtCursor">+ 填入「{{selectedWord.word}}」</view>
+          <view class="ta-tool-btn" bindtap="appendPeriod">加句号</view>
+          <view wx:if="{{draft}}" class="ta-tool-btn ta-clear" bindtap="clearDraft">清空</view>
+        </view>
+      </view>
+
+      <view class="tip-box">
+        <view class="tip-status {{hasWordInDraft ? 'tip-ok' : ''}}">
+          {{hasWordInDraft ? '✓ 已包含目标词' : '○ 待嵌入目标词'}}
+        </view>
+        <view class="tip-count">{{draftLength}} / 200 字</view>
+      </view>
+      <view class="tip-text">{{writingTip}}</view>
+
+      <view class="ref-toggle" bindtap="toggleRefExample">
+        <image class="ref-spark" src="/assets/spark.png" mode="aspectFit" />
+        <text>{{showRefExample ? '收起词典精选例句' : '没思路？看看词典里的精选例句'}}</text>
+      </view>
+      <view wx:if="{{showRefExample && selectedWord.readings}}" class="ref-examples">
+        <view wx:for="{{selectedWord.readings[0].senses}}" wx:for-item="sense" wx:key="text" class="ref-sense-group">
+          <view wx:for="{{sense.examples}}" wx:for-item="ex" wx:key="*this" class="ref-ex-row">
+            <text class="ref-ex-text">· {{ex}}</text>
+          </view>
+        </view>
+        <view class="ref-note">例句供仿写参考，建议换上你自己的场景与感受。</view>
+      </view>
+
+      <view class="btn-primary save-big-btn" bindtap="saveDraft">保存这句造句</view>
+    </view>
+  </view>
+
+  <!-- 我的造句本 -->
+  <view class="step-section">
+    <view class="section-row">
+      <view class="section-heading"><text class="section-bar"></text>我的造句本</view>
+      <view wx:if="{{sentenceTotal}}" class="section-more" bindtap="goCollectionBook">共 {{sentenceTotal}} 句 · 管理 ›</view>
+    </view>
+
+    <view wx:if="{{!sentences.length}}" class="empty-book paper-card">
+      <view class="eb-quote serif">“</view>
+      <view class="empty-book-text">还没有写下造句，第一句往往最值得纪念。</view>
+    </view>
+
+    <view wx:else class="book-list">
+      <view wx:for="{{sentences}}" wx:key="id" class="book-item paper-card">
+        <view class="bi-word-row">
+          <text wx:if="{{item.word}}" class="bi-word-tag serif" bindtap="openWordDetail" data-id="{{item.wordId}}">{{item.word}}</text>
+          <text class="bi-date">{{item.dateLabel}}</text>
+        </view>
+        <view class="bi-text serif">{{item.text}}</view>
+        <view class="bi-ops">
+          <text class="bi-op" bindtap="copyText" data-text="{{item.text}}">复制</text>
+          <text class="bi-op bi-del" bindtap="deleteSentence" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

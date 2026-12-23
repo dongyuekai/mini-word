@@ -1,0 +1,456 @@
+.compose-page {
+  padding-left: 26rpx;
+  padding-right: 26rpx;
+}
+.c-header {
+  padding-bottom: 24rpx;
+}
+.c-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4rpx;
+}
+.c-title {
+  font-size: 46rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #1d2b25;
+  line-height: 1.2;
+}
+.c-sub {
+  font-size: 23rpx;
+  color: #8a8275;
+  margin-top: 8rpx;
+  letter-spacing: 1rpx;
+}
+.c-seal {
+  width: 64rpx;
+  height: 64rpx;
+  font-size: 30rpx;
+}
+
+/* 今日挑战 */
+.challenge-card {
+  background: linear-gradient(135deg, #233f35, #2f5d50);
+  border-radius: 28rpx;
+  padding: 30rpx;
+  color: #f8f3e8;
+  box-shadow: 0 16rpx 36rpx rgba(35, 63, 53, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+.challenge-card::after {
+  content: '句';
+  position: absolute;
+  right: 24rpx;
+  top: 60rpx;
+  font-size: 190rpx;
+  font-family: "Songti SC", "SimSun", serif;
+  color: rgba(255, 255, 255, 0.05);
+  line-height: 1;
+}
+.ch-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ch-badge {
+  font-size: 22rpx;
+  color: #efd39e;
+  letter-spacing: 2rpx;
+  border: 1rpx solid rgba(239, 211, 158, 0.4);
+  padding: 4rpx 14rpx;
+  border-radius: 6rpx;
+}
+.ch-change {
+  font-size: 23rpx;
+  color: rgba(248, 243, 232, 0.8);
+}
+.ch-word-row {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+}
+.ch-word-box {
+  display: flex;
+  align-items: baseline;
+}
+.ch-word {
+  font-size: 62rpx;
+  font-weight: 700;
+  color: #fffaf0;
+  letter-spacing: 4rpx;
+  margin-right: 20rpx;
+}
+.ch-pinyin {
+  font-size: 26rpx;
+  color: #e7c78d;
+  letter-spacing: 1rpx;
+}
+.ch-speak {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 20rpx;
+}
+.ch-spk-icon {
+  width: 34rpx;
+  height: 34rpx;
+}
+.ch-prompt-title {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #f5e3bd;
+}
+.ch-prompt-hint {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: rgba(248, 243, 232, 0.76);
+  line-height: 1.6;
+  max-width: 92%;
+}
+.ch-use-btn {
+  display: inline-flex;
+  margin-top: 24rpx;
+  background: #f4e3c1;
+  color: #233f35;
+  font-size: 25rpx;
+  font-weight: 600;
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+}
+
+/* 分步 */
+.step-section {
+  margin-top: 32rpx;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18rpx;
+}
+.step-num {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #a63a2c;
+  color: #fbf6ee;
+  font-size: 25rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+}
+.step-title {
+  font-size: 32rpx;
+}
+.random-word {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: #2f5d50;
+  background: rgba(47, 93, 80, 0.09);
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+}
+.pick-card {
+  padding: 24rpx;
+}
+.pick-input-wrap {
+  background: #f3efe6;
+  border-radius: 14rpx;
+  padding: 0 20rpx;
+  height: 76rpx;
+}
+.pick-input {
+  height: 74rpx;
+  font-size: 26rpx;
+}
+.pick-ph {
+  color: #a49d90;
+  font-size: 24rpx;
+}
+.pick-dropdown {
+  margin-top: 12rpx;
+  background: #f4f0e7;
+  border-radius: 14rpx;
+  overflow: hidden;
+}
+.pd-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 18rpx;
+  border-bottom: 1rpx solid rgba(160, 146, 118, 0.12);
+}
+.pd-word {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1f2d27;
+  margin-right: 14rpx;
+}
+.pd-pinyin {
+  font-size: 23rpx;
+  color: #9b5236;
+  margin-right: 14rpx;
+}
+.pd-gloss {
+  flex: 1;
+  font-size: 22rpx;
+  color: #7d776c;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sug-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  margin-bottom: 12rpx;
+}
+.sug-label {
+  font-size: 23rpx;
+  color: #8b8477;
+}
+.sug-refresh {
+  font-size: 23rpx;
+  color: #2f5d50;
+}
+.sug-chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+.sug-chip {
+  padding: 10rpx 20rpx;
+  background: #f4f0e7;
+  color: #48534d;
+  border-radius: 999rpx;
+  font-size: 25rpx;
+  margin: 0 12rpx 12rpx 0;
+  border: 1rpx solid transparent;
+}
+.sug-chip-on {
+  background: rgba(166, 58, 44, 0.1);
+  color: #a63a2c;
+  border-color: rgba(166, 58, 44, 0.3);
+  font-weight: 600;
+}
+
+/* 编辑器 */
+.editor-card {
+  padding: 26rpx;
+}
+.selected-word-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.swb-left {
+  display: flex;
+  align-items: baseline;
+}
+.swb-word {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #1f2d27;
+  letter-spacing: 3rpx;
+  margin-right: 16rpx;
+}
+.swb-pinyin {
+  font-size: 25rpx;
+  color: #9b5236;
+}
+.swb-right {
+  display: flex;
+}
+.swb-mini-btn {
+  font-size: 23rpx;
+  color: #2f5d50;
+  background: rgba(47, 93, 80, 0.09);
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  margin-left: 12rpx;
+}
+.selected-gloss {
+  font-size: 25rpx;
+  color: #6b7069;
+  margin-top: 10rpx;
+}
+.tpl-label {
+  font-size: 22rpx;
+  color: #9a9284;
+  margin-top: 22rpx;
+  margin-bottom: 12rpx;
+}
+.tpl-chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tpl-chip-w {
+  font-size: 23rpx;
+  color: #6e5a32;
+  background: rgba(184, 138, 68, 0.13);
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  margin: 0 12rpx 12rpx 0;
+}
+.ta-box {
+  background: #f5f1e8;
+  border: 2rpx solid rgba(47, 93, 80, 0.16);
+  border-radius: 18rpx;
+  padding: 22rpx;
+  margin-top: 8rpx;
+}
+.c-textarea {
+  width: 100%;
+  min-height: 170rpx;
+  font-size: 30rpx;
+  line-height: 1.75;
+  color: #1e2d26;
+}
+.c-ta-ph {
+  color: #a8a092;
+  font-size: 28rpx;
+}
+.ta-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1rpx dashed rgba(160, 146, 118, 0.28);
+  padding-top: 14rpx;
+  margin-top: 14rpx;
+}
+.ta-tool-btn {
+  font-size: 23rpx;
+  color: #2f5d50;
+  background: rgba(47, 93, 80, 0.09);
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  margin: 6rpx 14rpx 0 0;
+}
+.ta-clear {
+  color: #a63a2c;
+  background: rgba(166, 58, 44, 0.08);
+}
+.tip-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+}
+.tip-status {
+  font-size: 23rpx;
+  color: #9b9385;
+}
+.tip-ok {
+  color: #2f5d50;
+  font-weight: 600;
+}
+.tip-count {
+  font-size: 22rpx;
+  color: #9b9385;
+}
+.tip-text {
+  font-size: 24rpx;
+  color: #7b756a;
+  margin-top: 8rpx;
+  line-height: 1.5;
+}
+.ref-toggle {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+  font-size: 24rpx;
+  color: #9b6c28;
+  padding: 12rpx 0;
+}
+.ref-spark {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+}
+.ref-examples {
+  background: #f6f0e2;
+  border-radius: 14rpx;
+  padding: 20rpx;
+  margin-top: 6rpx;
+}
+.ref-ex-row {
+  margin-bottom: 12rpx;
+}
+.ref-ex-text {
+  font-size: 25rpx;
+  color: #5d5040;
+  line-height: 1.7;
+}
+.ref-note {
+  font-size: 21rpx;
+  color: #9c8d75;
+  margin-top: 12rpx;
+}
+.save-big-btn {
+  height: 92rpx;
+  font-size: 31rpx;
+  margin-top: 28rpx;
+  letter-spacing: 3rpx;
+}
+
+/* 造句本 */
+.empty-book {
+  padding: 40rpx 28rpx;
+  text-align: center;
+}
+.eb-quote {
+  font-size: 72rpx;
+  color: rgba(166, 58, 44, 0.25);
+  line-height: 0.8;
+}
+.empty-book-text {
+  font-size: 25rpx;
+  color: #948d80;
+  margin-top: 16rpx;
+}
+.book-item {
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+}
+.bi-word-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bi-word-tag {
+  font-size: 22rpx;
+  background: rgba(166, 58, 44, 0.1);
+  color: #a63a2c;
+  padding: 4rpx 14rpx;
+  border-radius: 6rpx;
+}
+.bi-date {
+  font-size: 21rpx;
+  color: #a29a8d;
+}
+.bi-text {
+  font-size: 29rpx;
+  color: #26332d;
+  line-height: 1.75;
+  margin-top: 14rpx;
+}
+.bi-ops {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12rpx;
+}
+.bi-op {
+  font-size: 23rpx;
+  color: #2f5d50;
+  padding: 4rpx 8rpx;
+  margin-left: 20rpx;
+}
+.bi-del {
+  color: #a63a2c;
+}

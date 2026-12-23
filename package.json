@@ -1,0 +1,14 @@
+{
+  "name": "mini-word",
+  "version": "1.0.0",
+  "description": "汉辞 · 掌上汉语词典大全（微信小程序），离线可用。",
+  "scripts": {
+    "test": "node tools/test-logic.js",
+    "e2e": "node tools/e2e-verify.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "miniprogram-automator": "^0.13.0"
+  }
+}

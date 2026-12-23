@@ -1,0 +1,235 @@
+<view wx:if="{{entry}}" class="detail-root" style="padding-top: {{statusBarHeight + 52}}px;">
+  <!-- 顶部导航栏 -->
+  <view class="d-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="d-nav-inner">
+      <view class="d-back" bindtap="goBack">
+        <image class="d-back-icon" src="/assets/back.png" mode="aspectFit" />
+      </view>
+      <view class="d-nav-title serif">{{entry.word}} · 详解</view>
+      <view class="d-nav-fav" style="width: 96rpx;"></view>
+    </view>
+  </view>
+
+  <view class="d-body">
+    <!-- 字头主卡 -->
+    <view class="hero-card paper-card">
+      <text class="hero-watermark serif">{{entry.word}}</text>
+      <view class="hero-content">
+        <view class="hero-tags">
+          <text class="h-cat h-cat-{{entry.category === '汉字' ? 'zi' : entry.category === '词语' ? 'ci' : 'idiom'}}">{{entry.category}}</text>
+          <text wx:if="{{entry.readings.length > 1}}" class="tag-chip">多音字</text>
+          <text wx:for="{{entry.tags}}" wx:key="*this" wx:if="{{item !== '多音字' && item !== '典故'}}" class="tag-chip">{{item}}</text>
+        </view>
+
+        <view class="hero-word serif" style="font-size: {{wordFontSize}}rpx;">{{entry.word}}</view>
+
+        <!-- 多音字读音切换 -->
+        <view wx:if="{{entry.readings.length > 1}}" class="reading-tabs">
+          <view
+            wx:for="{{entry.readings}}"
+            wx:key="pinyin"
+            class="reading-tab {{readingIndex === index ? 'reading-tab-on' : ''}}"
+            bindtap="selectReading"
+            data-index="{{index}}"
+          >
+            <view class="rt-dot {{readingIndex === index ? 'rt-dot-on' : ''}}"></view>
+            <text class="serif">{{item.pinyin}}</text>
+          </view>
+        </view>
+        <view wx:if="{{currentReading.note}}" class="reading-note">{{currentReading.note}}</view>
+
+        <view class="pinyin-main-row">
+          <text class="pinyin-big">{{currentReading.pinyin}}</text>
+          <view wx:if="{{currentReading.cue}}" class="cue-badge">正音参考词：{{currentReading.cue}}</view>
+        </view>
+
+        <!-- 发音按钮 -->
+        <view class="speak-row">
+          <view class="speak-btn {{speaking ? 'speak-active' : ''}}" bindtap="playReading" data-rate="normal" hover-class="btn-primary-hover">
+            <image class="speak-btn-icon" src="/assets/speaker-on.png" mode="aspectFit" />
+            <text>朗读字音</text>
+            <view wx:if="{{speaking}}" class="sound-bars">
+              <view class="sb sb1"></view>
+              <view class="sb sb2"></view>
+              <view class="sb sb3"></view>
+            </view>
+          </view>
+          <view class="speak-slow-btn {{speakingSlow ? 'speak-slow-on' : ''}}" bindtap="playReading" data-rate="slow">
+            <text>0.78x 慢读跟学</text>
+          </view>
+          <view wx:if="{{speaking || speakingSlow}}" class="speak-stop" bindtap="stopPlay">停止</view>
+        </view>
+
+        <!-- 字词属性 -->
+        <view class="meta-grid">
+          <view wx:for="{{metaCells}}" wx:key="label" class="meta-cell">
+            <view class="meta-value">{{item.value}}</view>
+            <view class="meta-label">{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 释义详解 -->
+    <view class="block-section">
+      <view class="section-row">
+        <view class="section-heading"><text class="section-bar"></text>释义详解</view>
+        <view class="sense-count">当前读音共 {{totalSenses}} 项释义</view>
+      </view>
+
+      <view wx:for="{{sensesView}}" wx:key="pad" class="sense-card paper-card">
+        <view class="sense-top">
+          <view class="sense-num serif">{{item.num}}</view>
+          <view class="pos-pill">{{item.pos}}</view>
+        </view>
+        <view class="sense-text">{{item.text}}</view>
+        <view class="example-box">
+          <view class="ex-label">例句赏析</view>
+          <view wx:for="{{item.examples}}" wx:for-item="ex" wx:key="*this" class="ex-item">
+            <view class="ex-bar"></view>
+            <view class="ex-body">
+              <text class="ex-text">{{ex}}</text>
+              <view class="ex-copy" bindtap="copyText" data-text="{{ex}}">复制</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 典故卡片 -->
+    <view wx:if="{{entry.allusion}}" id="allusionCard" class="allusion-card-wrap">
+      <view class="al-scroll-card {{allusionExpanded ? 'al-open' : ''}}" bindtap="toggleAllusion">
+        <view class="al-head-row">
+          <view class="al-seal-box serif">典</view>
+          <view class="al-head-text">
+            <view class="al-title serif">{{entry.allusion.title}} · 典故溯源</view>
+            <view class="al-source-line">{{entry.allusion.source}}</view>
+          </view>
+          <view class="al-toggle">
+            <text>{{allusionExpanded ? '收起' : '展开'}}</text>
+            <view class="arrow-down {{allusionExpanded ? 'arrow-down-up' : ''}}"></view>
+          </view>
+        </view>
+
+        <view wx:if="{{!allusionExpanded}}" class="al-preview">{{entry.allusion.story}}</view>
+
+        <view wx:else class="al-full" catchtap="noopTap">
+          <!-- 由父卡片接管展开，内部文本点击不重复收起 -->
+          <view class="al-dynasty-pill">{{entry.allusion.dynasty}} · {{entry.allusion.source}}</view>
+
+          <view wx:if="{{entry.allusion.original}}" class="al-original-box">
+            <view class="al-qmark serif">“</view>
+            <view class="al-original-label">古籍原文</view>
+            <view class="al-original serif">{{entry.allusion.original}}</view>
+          </view>
+
+          <view wx:if="{{entry.allusion.translation}}" class="al-para">
+            <view class="al-sub-label">白话译文</view>
+            <view class="al-trans-text">{{entry.allusion.translation}}</view>
+          </view>
+
+          <view class="al-para">
+            <view class="al-sub-label">典故始末</view>
+            <view class="al-story-text">{{entry.allusion.story}}</view>
+          </view>
+
+          <view class="al-insight-box">
+            <view class="al-insight-tag serif">悟</view>
+            <view class="al-insight-body">
+              <view class="al-insight-title">寓意与启示</view>
+              <view class="al-insight-text">{{entry.allusion.insight}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{allusionExpanded}}" class="al-collapse-bar" bindtap="toggleAllusion">收起典故内容 ↑</view>
+    </view>
+
+    <!-- 页内造句工坊 -->
+    <view id="composerSection" class="block-section">
+      <view class="section-row">
+        <view class="section-heading"><text class="section-bar"></text>用「{{entry.word}}」造句</view>
+        <view class="workshop-link" bindtap="goWorkshop">去工坊精修 ›</view>
+      </view>
+
+      <view class="compose-card paper-card">
+        <view class="tpl-row">
+          <view class="tpl-chip" wx:for="{{templates}}" wx:key="label" bindtap="insertTemplate" data-index="{{index}}">
+            + {{item.label}}
+          </view>
+        </view>
+
+        <view class="textarea-wrap">
+          <textarea
+            class="compose-textarea"
+            value="{{draft}}"
+            focus="{{composerFocus}}"
+            maxlength="200"
+            auto-height
+            placeholder="在这里写下你的句子，也可点上方灵感句式快速起笔……"
+            placeholder-class="ta-placeholder"
+            bindinput="onDraftInput"
+          />
+        </view>
+
+        <view class="compose-status">
+          <view class="cs-left">
+            <text class="cs-check {{hasWordInDraft ? 'cs-check-on' : ''}}">
+              {{hasWordInDraft ? '✓ 已用上该词' : '提示：句中还未出现该词'}}
+            </text>
+          </view>
+          <text class="cs-count">{{draftLength}}/200</text>
+        </view>
+
+        <view class="compose-btn-row">
+          <view class="btn-ghost cb-small" bindtap="appendWord">填入词语</view>
+          <view wx:if="{{draft}}" class="btn-ghost cb-small" bindtap="clearDraft">清空</view>
+          <view class="btn-primary cb-save" bindtap="saveDraft">保存到造句本</view>
+        </view>
+
+        <view wx:if="{{wordSentences.length}}" class="saved-block">
+          <view class="saved-title">我写过的好句子（{{wordSentences.length}}）</view>
+          <view wx:for="{{wordSentences}}" wx:key="id" class="saved-item">
+            <view class="saved-text serif">“{{item.text}}”</view>
+            <view class="saved-meta">
+              <text class="saved-date">{{item.dateLabel}}</text>
+              <view class="saved-ops">
+                <text class="op-btn" bindtap="copyText" data-text="{{item.text}}">复制</text>
+                <text class="op-btn op-danger" bindtap="deleteSentence" data-id="{{item.id}}">删除</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 相关词推荐 -->
+    <view class="block-section related-section">
+      <view class="section-row">
+        <view class="section-heading"><text class="section-bar"></text>相关词联想</view>
+      </view>
+      <view class="related-chips">
+        <view wx:for="{{entry.related}}" wx:key="id" class="related-chip" bindtap="openRelated" data-id="{{item.id}}">
+          <text class="rc-word serif">{{item.word}}</text>
+          <text class="rc-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定操作栏 -->
+  <view class="bottom-bar">
+    <view class="bb-action" bindtap="playReading" data-rate="normal">
+      <image class="bb-icon" src="/assets/speaker-on.png" mode="aspectFit" />
+      <text class="bb-label">听读音</text>
+    </view>
+    <view class="bb-action" bindtap="toggleFav">
+      <image class="bb-icon" src="/assets/{{isFav ? 'heart-on' : 'heart'}}.png" mode="aspectFit" />
+      <text class="bb-label">{{isFav ? '已收藏' : '收藏'}}</text>
+    </view>
+    <view class="bb-main" bindtap="focusComposer">
+      <image class="bb-main-icon" src="/assets/spark.png" mode="aspectFit" />
+      <text>提笔造句</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,251 @@
+<view class="page-root index-page">
+  <!-- 顶部品牌区 -->
+  <view class="brand-header" style="padding-top: {{statusBarHeight + 12}}px;">
+    <view class="brand-row">
+      <view class="brand-left">
+        <view class="brand-seal serif">汉辞</view>
+        <view class="brand-titles">
+          <view class="brand-name serif">掌上汉语词典</view>
+          <view class="brand-sub">一字一世界 · 一词一乾坤</view>
+        </view>
+      </view>
+      <view class="date-pill">{{todayLabel}}</view>
+    </view>
+  </view>
+
+  <!-- 搜索框（吸顶） -->
+  <view class="search-sticky" style="top: {{statusBarHeight}}px;">
+    <view class="search-box">
+      <view class="glass-icon">
+        <view class="glass-ring"></view>
+        <view class="glass-handle"></view>
+      </view>
+      <input
+        class="search-input"
+        type="text"
+        value="{{keyword}}"
+        placeholder="汉字 / 词语 / 成语 / 拼音 / 首字母（如 hldj）"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="onClearKeyword">×</view>
+      <view class="search-submit" bindtap="onSearchConfirm">检索</view>
+    </view>
+
+    <!-- 即时检索结果浮层（文档流内展示） -->
+    <view wx:if="{{keyword}}" class="instant-panel paper-card">
+      <view class="instant-head">
+        <view class="instant-title">
+          即时匹配 <text class="instant-count">{{resultCount}}</text> 条
+        </view>
+        <view class="instant-more" bindtap="goFullSearch">高级筛选检索 <text class="arrow-right"></text></view>
+      </view>
+      <view wx:if="{{results.length}}">
+        <word-card
+          wx:for="{{results}}"
+          wx:key="id"
+          item="{{item}}"
+          keyword="{{keyword}}"
+          fav-ids="{{favIds}}"
+          compact="{{true}}"
+          bind:open="openDetail"
+        />
+        <view wx:if="{{resultCount > 12}}" class="view-all-btn" bindtap="goFullSearch">
+          查看全部 {{resultCount}} 条检索结果
+        </view>
+      </view>
+      <view wx:else class="instant-empty">
+        <view class="empty-seal serif">无</view>
+        <view class="empty-title serif">未找到「{{keyword}}」相关词条</view>
+        <view class="empty-desc">试试拼音（如 chengche）、声母缩写（如 hldj）或含义关键词</view>
+        <view class="btn-ghost empty-reset" bindtap="onClearKeyword">清空重新输入</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 非搜索状态首页内容 -->
+  <block wx:if="{{!keyword}}">
+    <!-- 每日一词 -->
+    <view class="daily-card" bindtap="openDetail" data-id="{{daily.id}}">
+      <image class="daily-bg" src="/assets/ink-banner.jpg" mode="aspectFill" />
+      <view class="daily-mask"></view>
+      <view class="daily-content">
+        <view class="daily-top">
+          <view class="daily-tag">
+            <text class="daily-dot"></text> 每日一词 · 今日共读
+          </view>
+          <text wx:if="{{daily.allusion}}" class="seal-outline daily-seal-tag">典故成语</text>
+        </view>
+        <view class="daily-word serif">{{daily.word}}</view>
+        <view class="daily-pinyin-row">
+          <text class="daily-pinyin">{{daily.pinyin}}</text>
+          <view class="daily-speak {{dailySpeaking ? 'daily-speak-on' : ''}}" catchtap="speakDaily">
+            <image class="daily-speak-icon" src="/assets/{{dailySpeaking ? 'speaker-on' : 'speaker'}}.png" mode="aspectFit" />
+            <text class="daily-speak-text">{{dailySpeaking ? '朗读中' : '听读音'}}</text>
+          </view>
+        </view>
+        <view class="daily-gloss">{{daily.gloss}}</view>
+        <view class="daily-foot">
+          <text class="daily-cta">查看多义项详解</text>
+          <view class="daily-arrow-btn"><text class="arrow-right"></text></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 四大入口 -->
+    <view class="quick-grid">
+      <view class="quick-item paper-card" hover-class="quick-hover" bindtap="openCategory" data-category="汉字">
+        <view class="quick-icon qi-ink serif">字</view>
+        <view class="quick-name serif">汉字雅集</view>
+        <view class="quick-desc">{{stats.hanzi}} 字 · 多音辨读</view>
+      </view>
+      <view class="quick-item paper-card" hover-class="quick-hover" bindtap="openCategory" data-category="词语">
+        <view class="quick-icon qi-gold serif">词</view>
+        <view class="quick-name serif">词语精选</view>
+        <view class="quick-desc">{{stats.words}} 组 · 多义详解</view>
+      </view>
+      <view class="quick-item paper-card" hover-class="quick-hover" bindtap="openCategory" data-category="成语" data-allusion="1">
+        <view class="quick-icon qi-red serif">典</view>
+        <view class="quick-name serif">典故成语</view>
+        <view class="quick-desc">{{stats.idioms}} 则 · 出处故事</view>
+      </view>
+      <view class="quick-item paper-card" hover-class="quick-hover" bindtap="openCategory" data-poly="1">
+        <view class="quick-icon qi-green serif">音</view>
+        <view class="quick-name serif">多音字汇</view>
+        <view class="quick-desc">{{stats.poly}} 组 · 正音朗读</view>
+      </view>
+    </view>
+
+    <!-- 部首检索 -->
+    <view class="index-card paper-card">
+      <view class="section-row">
+        <view class="section-heading"><text class="section-bar"></text>部首检索</view>
+        <view class="section-more" bindtap="openCategory" data-category="汉字">全部汉字 <text class="arrow-right"></text></view>
+      </view>
+      <view class="radical-grid">
+        <view
+          wx:for="{{radicals}}"
+          wx:key="radical"
+          class="radical-cell"
+          hover-class="radical-hover"
+          bindtap="openRadical"
+          data-radical="{{item.radical}}"
+        >
+          <text class="radical-char serif">{{item.radical}}</text>
+          <text class="radical-count">{{item.count}}字</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 拼音与笔画索引 -->
+    <view class="index-card paper-card">
+      <view class="section-row">
+        <view class="section-heading"><text class="section-bar"></text>拼音检索</view>
+        <view class="section-hint">按读音首字母</view>
+      </view>
+      <scroll-view scroll-x class="letter-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="letter-track">
+          <view
+            wx:for="{{letters}}"
+            wx:key="value"
+            class="letter-pill {{index % 2 === 1 ? 'letter-alt' : ''}}"
+            bindtap="openLetter"
+            data-letter="{{item.value}}"
+          >{{item.letter}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="stroke-divider"></view>
+      <view class="section-row stroke-row">
+        <view class="section-heading stroke-heading"><text class="section-bar"></text>笔画检索</view>
+        <view class="section-hint">按单字笔画数</view>
+      </view>
+      <view class="stroke-chips">
+        <view
+          wx:for="{{popularStrokes}}"
+          wx:key="*this"
+          class="stroke-chip"
+          bindtap="openStroke"
+          data-stroke="{{item}}"
+        >{{item}}画</view>
+      </view>
+    </view>
+
+    <!-- 热门与历史 -->
+    <view class="index-card paper-card">
+      <view class="section-row">
+        <view class="section-heading"><text class="section-bar"></text>热门检索</view>
+      </view>
+      <view class="hot-tags">
+        <view
+          wx:for="{{hotWords}}"
+          wx:key="*this"
+          class="hot-tag {{index < 3 ? 'hot-tag-top' : ''}}"
+          bindtap="onTapHot"
+          data-word="{{item}}"
+        >
+          <text wx:if="{{index < 3}}" class="hot-rank">{{index + 1}}</text>{{item}}
+        </view>
+      </view>
+
+      <block wx:if="{{history.length}}">
+        <view class="history-head">
+          <text class="history-title">最近查阅</text>
+          <text class="history-clear" bindtap="clearHistory">清空</text>
+        </view>
+        <view class="hot-tags">
+          <view
+            wx:for="{{history}}"
+            wx:key="*this"
+            class="history-chip"
+            bindtap="onTapHot"
+            data-word="{{item}}"
+          >{{item}}</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 典故长廊 -->
+    <view class="allusion-section">
+      <view class="section-row allusion-head">
+        <view class="section-heading"><text class="section-bar"></text>典故长廊</view>
+        <view class="section-more" bindtap="openCategory" data-category="成语" data-allusion="1">全部典故 <text class="arrow-right"></text></view>
+      </view>
+      <scroll-view scroll-x class="allusion-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="allusion-track">
+          <view
+            wx:for="{{featuredAllusions}}"
+            wx:key="id"
+            class="allusion-card paper-card"
+            bindtap="openAllusionDetail"
+            data-id="{{item.id}}"
+          >
+            <view class="al-card-top">
+              <text class="al-seal serif">典</text>
+              <text class="al-dynasty">{{item.allusion.dynasty}}</text>
+            </view>
+            <view class="al-word serif">{{item.word}}</view>
+            <view class="al-pinyin">{{item.pinyin}}</view>
+            <view class="al-story">{{item.allusion.story}}</view>
+            <view class="al-foot">
+              <text class="al-source">{{item.allusion.source}}</text>
+              <text class="al-read">读典故 ›</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 造句工坊引导 -->
+    <view class="compose-banner" bindtap="goCompose">
+      <view class="cb-left">
+        <view class="cb-badge serif">学以致用</view>
+        <view class="cb-title serif">读完释义，亲手造一个句子</view>
+        <view class="cb-sub">句式灵感锦囊 · 词语高亮核对 · 专属造句本</view>
+      </view>
+      <view class="cb-btn">去造句</view>
+    </view>
+  </block>
+</view>

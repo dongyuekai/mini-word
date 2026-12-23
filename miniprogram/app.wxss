@@ -1,0 +1,205 @@
+page {
+  background-color: #f4f0e7;
+  color: #25312c;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, scroll-view, textarea, input, button {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  line-height: inherit;
+  border-radius: 0;
+}
+button::after {
+  border: none;
+}
+
+.serif {
+  font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+}
+
+.page-root {
+  min-height: 100vh;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* 自定义顶栏 */
+.custom-header {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background: rgba(244, 240, 231, 0.96);
+  z-index: 20;
+}
+.header-title {
+  position: absolute;
+  left: 110rpx;
+  right: 200rpx;
+  bottom: 0;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 33rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  color: #1f2d27;
+  pointer-events: none;
+}
+.nav-back-btn {
+  height: 88rpx;
+  width: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-back-icon {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+/* 卡片与宣纸质感 */
+.paper-card {
+  background: #fbf9f4;
+  border-radius: 24rpx;
+  border: 1rpx solid rgba(160, 146, 118, 0.18);
+  box-shadow: 0 8rpx 28rpx rgba(48, 58, 52, 0.045);
+}
+
+/* 印章元素 */
+.seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #a63a2c;
+  color: #fbf7ef;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  border-radius: 10rpx;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 3rpx rgba(251, 247, 239, 0.35), inset 0 0 0 5rpx #a63a2c;
+}
+
+.seal-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #a63a2c;
+  color: #a63a2c;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  border-radius: 6rpx;
+  font-size: 22rpx;
+  line-height: 1;
+  padding: 6rpx 10rpx;
+}
+
+/* 章节标题 */
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1e2c26;
+  letter-spacing: 2rpx;
+}
+.section-bar {
+  width: 8rpx;
+  height: 32rpx;
+  background: #a63a2c;
+  border-radius: 4rpx;
+  margin-right: 16rpx;
+}
+.section-more {
+  font-size: 24rpx;
+  color: #8a877f;
+  display: flex;
+  align-items: center;
+}
+
+/* 胶囊按钮 */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #a63a2c;
+  color: #fffaf3;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+  box-shadow: 0 8rpx 20rpx rgba(166, 58, 44, 0.18);
+}
+.btn-primary-hover {
+  opacity: 0.88;
+}
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f0e7;
+  color: #3a4a43;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  border: 1rpx solid rgba(58, 74, 67, 0.12);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  background: #f1ece1;
+  color: #5b645f;
+  font-size: 22rpx;
+  margin-right: 12rpx;
+  margin-bottom: 10rpx;
+}
+.tag-chip-red {
+  background: rgba(166, 58, 44, 0.09);
+  color: #a63a2c;
+}
+
+/* 细箭头（CSS 绘制，避免图片模糊） */
+.arrow-right {
+  display: inline-block;
+  width: 14rpx;
+  height: 14rpx;
+  border-top: 3rpx solid #9c978d;
+  border-right: 3rpx solid #9c978d;
+  transform: rotate(45deg);
+  margin-left: 8rpx;
+}
+.arrow-down {
+  display: inline-block;
+  width: 16rpx;
+  height: 16rpx;
+  border-top: 3rpx solid #8e8c86;
+  border-right: 3rpx solid #8e8c86;
+  transform: rotate(135deg);
+  transition: transform 0.25s ease;
+}
+.arrow-down-up {
+  transform: rotate(-45deg);
+}
+
+.icon-24 { width: 30rpx; height: 30rpx; }
+.icon-32 { width: 38rpx; height: 38rpx; }
+.icon-44 { width: 52rpx; height: 52rpx; }
+
+.safe-bottom {
+  height: env(safe-area-inset-bottom);
+}

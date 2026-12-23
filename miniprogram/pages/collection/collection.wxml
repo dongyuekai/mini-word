@@ -1,0 +1,91 @@
+<view class="page-root coll-page">
+  <view class="col-header" style="padding-top: {{statusBarHeight + 12}}px;">
+    <view class="col-title-row">
+      <view>
+        <view class="col-title serif">我的珍藏</view>
+        <view class="col-sub">日积月累 · 收藏每一枚文字珍珠</view>
+      </view>
+      <view class="seal col-seal">藏</view>
+    </view>
+  </view>
+
+  <!-- 统计与切换 -->
+  <view class="stat-cards">
+    <view class="stat-card paper-card {{tab === 'fav' ? 'stat-active' : ''}}" bindtap="switchTab" data-tab="fav">
+      <view class="stat-num serif">{{favCount}}</view>
+      <view class="stat-label">收藏的字词</view>
+    </view>
+    <view class="stat-card paper-card {{tab === 'sentences' ? 'stat-active' : ''}}" bindtap="switchTab" data-tab="sentences">
+      <view class="stat-num serif">{{sentenceCount}}</view>
+      <view class="stat-label">写下的造句</view>
+    </view>
+  </view>
+
+  <view class="seg-bar">
+    <view class="seg-item {{tab === 'fav' ? 'seg-on' : ''}}" bindtap="switchTab" data-tab="fav">字词收藏</view>
+    <view class="seg-item {{tab === 'sentences' ? 'seg-on' : ''}}" bindtap="switchTab" data-tab="sentences">我的造句本</view>
+  </view>
+
+  <!-- 收藏列表 -->
+  <block wx:if="{{tab === 'fav'}}">
+    <view wx:if="{{favCount}}" class="filter-input-wrap">
+      <input class="filter-input" value="{{favFilter}}" placeholder="在收藏中按字词、拼音或含义筛选" placeholder-class="filter-ph" bindinput="onFavFilter" />
+    </view>
+
+    <view wx:if="{{favItems.length}}" class="fav-list">
+      <word-card
+        wx:for="{{displayFavItems}}"
+        wx:key="id"
+        item="{{item}}"
+        fav-ids="{{favIds}}"
+        bind:open="onOpenWord"
+        bind:favchange="onFavChange"
+      />
+      <view wx:if="{{!displayFavItems.length}}" class="no-match">没有匹配筛选条件的收藏词条</view>
+    </view>
+
+    <view wx:else class="empty-state paper-card">
+      <view class="es-seal seal serif">藏</view>
+      <view class="es-title serif">书山拾珠，静待珍藏</view>
+      <view class="es-desc">在词典详情页点击「收藏」或点亮词条旁的小红心，常用字词就会出现在这里。</view>
+      <view class="btn-primary es-btn" bindtap="goIndex">去词典逛逛</view>
+    </view>
+  </block>
+
+  <!-- 造句本 -->
+  <block wx:else>
+    <view wx:if="{{sentenceCount}}" class="book-toolbar">
+      <view class="filter-input-wrap bt-input">
+        <input class="filter-input" value="{{sentenceFilter}}" placeholder="按词或句子内容查找" placeholder-class="filter-ph" bindinput="onSentenceFilter" />
+      </view>
+      <view class="export-btn" bindtap="exportSentences">导出全部</view>
+    </view>
+
+    <view wx:if="{{displaySentences.length}}" class="sent-list">
+      <view wx:for="{{displaySentences}}" wx:key="id" class="sent-card paper-card">
+        <view class="sc-top">
+          <view wx:if="{{item.word}}" class="sc-word serif" bindtap="onOpenWordById" data-id="{{item.wordId}}">{{item.word}} ›</view>
+          <text wx:else class="sc-word sc-word-free">自由造句</text>
+          <text class="sc-date">{{item.dateLabel}}</text>
+        </view>
+        <view class="sc-text serif">{{item.text}}</view>
+        <view class="sc-foot">
+          <text class="sc-len">共 {{item.length}} 字</text>
+          <view class="sc-ops">
+            <view class="sc-op" bindtap="copyText" data-text="{{item.text}}">复制</view>
+            <view class="sc-op sc-del" bindtap="deleteSentence" data-id="{{item.id}}">删除</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{sentenceCount}}" class="no-match">没有找到匹配的造句记录</view>
+
+    <view wx:else class="empty-state paper-card">
+      <view class="es-seal seal serif">句</view>
+      <view class="es-title serif">写下第一句，才思自此开</view>
+      <view class="es-desc">在词条详情页或「造句工坊」完成练习后，你的原创句子都会整齐地收存在这里。</view>
+      <view class="btn-primary es-btn" bindtap="goCompose">去造句工坊</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,193 @@
+<view class="page-root search-page">
+  <view class="s-header" style="padding-top: {{statusBarHeight + 12}}px;">
+    <view class="s-title-row">
+      <view>
+        <view class="s-title serif">博检索</view>
+        <view class="s-subtitle">汉字 · 拼音 · 部首 · 笔画 · 释义全文</view>
+      </view>
+      <view class="seal s-seal">查</view>
+    </view>
+  </view>
+
+  <!-- 吸顶检索与类型栏 -->
+  <view class="s-sticky" style="top: 0; padding-top: {{statusBarHeight + 4}}px;">
+    <view class="s-input-box">
+      <view class="s-glass"></view>
+      <input
+        class="s-input"
+        type="text"
+        value="{{keyword}}"
+        placeholder="输入字词、拼音（chéng）、简拼（hldj）或意思"
+        placeholder-class="s-ph"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onKeywordConfirm"
+      />
+      <view wx:if="{{keyword}}" class="s-clear" bindtap="clearKeyword">×</view>
+    </view>
+
+    <view class="cat-tabs">
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        class="cat-tab {{category === item ? 'cat-active' : ''}}"
+        bindtap="selectCategory"
+        data-category="{{item}}"
+      >
+        <text>{{item}}</text>
+        <view wx:if="{{category === item}}" class="cat-underline"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选按钮行 -->
+  <view class="filter-bar">
+    <view class="filter-btn {{radical ? 'filter-on' : ''}}" data-panel="radical" bindtap="togglePanel">
+      {{radical ? '部首 ' + radical : '部首'}}
+      <view class="arrow-down"></view>
+    </view>
+    <view class="filter-btn {{letter ? 'filter-on' : ''}}" data-panel="letter" bindtap="togglePanel">
+      {{letterLabel}}
+      <view class="arrow-down"></view>
+    </view>
+    <view class="filter-btn {{stroke ? 'filter-on' : ''}}" data-panel="stroke" bindtap="togglePanel">
+      {{stroke ? stroke + '画' : '笔画'}}
+      <view class="arrow-down"></view>
+    </view>
+    <view class="filter-btn {{sortBy !== 'relevance' ? 'filter-on' : ''}}" data-panel="sort" bindtap="togglePanel">
+      {{sortLabel}}
+      <view class="arrow-down"></view>
+    </view>
+  </view>
+
+  <!-- 展开筛选面板 -->
+  <view wx:if="{{openPanel}}" class="drawer paper-card">
+    <block wx:if="{{openPanel === 'radical'}}">
+      <view class="drawer-title">选择部首（共 {{radicals.length}} 个常见部首）</view>
+      <view class="drawer-chips">
+        <view class="d-chip {{!radical ? 'd-chip-on' : ''}}" data-key="radical" data-value="" bindtap="pickFilter">不限</view>
+        <view
+          wx:for="{{radicals}}"
+          wx:key="radical"
+          class="d-chip {{radical === item.radical ? 'd-chip-on' : ''}}"
+          data-key="radical"
+          data-value="{{item.radical}}"
+          bindtap="pickFilter"
+        >{{item.radical}}（{{item.count}}）</view>
+      </view>
+    </block>
+
+    <block wx:if="{{openPanel === 'letter'}}">
+      <view class="drawer-title">拼音首字母索引</view>
+      <view class="drawer-chips">
+        <view class="d-chip {{!letter ? 'd-chip-on' : ''}}" data-key="letter" data-value="" bindtap="pickFilter">不限</view>
+        <view
+          wx:for="{{letters}}"
+          wx:key="value"
+          class="d-chip letter-chip {{letter === item.value ? 'd-chip-on' : ''}}"
+          data-key="letter"
+          data-value="{{item.value}}"
+          bindtap="pickFilter"
+        >{{item.letter}}</view>
+      </view>
+    </block>
+
+    <block wx:if="{{openPanel === 'stroke'}}">
+      <view class="drawer-title">单字总笔画数</view>
+      <view class="drawer-chips">
+        <view class="d-chip {{!stroke ? 'd-chip-on' : ''}}" data-key="stroke" data-value="0" bindtap="pickFilter">不限</view>
+        <view
+          wx:for="{{strokes}}"
+          wx:key="*this"
+          class="d-chip {{stroke === item ? 'd-chip-on' : ''}}"
+          data-key="stroke"
+          data-value="{{item}}"
+          bindtap="pickFilter"
+        >{{item}} 画</view>
+      </view>
+    </block>
+
+    <block wx:if="{{openPanel === 'sort'}}">
+      <view class="drawer-title">结果排序方式</view>
+      <view class="drawer-chips">
+        <view
+          wx:for="{{sorts}}"
+          wx:key="value"
+          class="d-chip {{sortBy === item.value ? 'd-chip-on' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="pickSort"
+        >{{item.label}}</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 专项开关 -->
+  <view class="switch-row">
+    <view class="switch-pill {{hasAllusion ? 'switch-on' : ''}}" data-key="hasAllusion" bindtap="toggleSwitch">
+      <text class="switch-dot"></text>只看典故
+    </view>
+    <view class="switch-pill {{polyOnly ? 'switch-on' : ''}}" data-key="polyOnly" bindtap="toggleSwitch">
+      <text class="switch-dot"></text>多音字
+    </view>
+    <view wx:if="{{activeTags.length || keyword}}" class="reset-link" bindtap="resetAll">重置全部</view>
+  </view>
+
+  <!-- 已选条件胶囊 -->
+  <view wx:if="{{activeTags.length}}" class="active-tags">
+    <view wx:for="{{activeTags}}" wx:key="key" class="active-tag" bindtap="clearSingleFilter" data-key="{{item.key}}">
+      {{item.label}} <text class="at-x">×</text>
+    </view>
+  </view>
+
+  <!-- 最近搜索（空关键词且无筛选时展示一行） -->
+  <view wx:if="{{!keyword && !activeTags.length && history.length}}" class="quick-history">
+    <text class="qh-label">最近：</text>
+    <scroll-view scroll-x class="qh-scroll" show-scrollbar="{{false}}">
+      <view class="qh-track">
+        <text
+          wx:for="{{history}}"
+          wx:key="*this"
+          class="qh-item"
+          data-word="{{item}}"
+          bindtap="tapSuggest"
+        >{{item}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 结果统计 -->
+  <view class="result-head">
+    <text>检索到 <text class="rh-num">{{totalResults}}</text> 个词条</text>
+    <text wx:if="{{keyword}}" class="rh-tip">支持匹配字词读音与释义内容</text>
+  </view>
+
+  <!-- 结果列表 -->
+  <view class="result-list">
+    <word-card
+      wx:for="{{displayResults}}"
+      wx:key="id"
+      item="{{item}}"
+      keyword="{{keyword}}"
+      fav-ids="{{favIds}}"
+      bind:open="onOpenWord"
+      bind:favchange="onFavChange"
+    />
+  </view>
+
+  <view wx:if="{{hasMore}}" class="load-more" bindtap="loadMore">
+    点击加载更多（已显示 {{displayResults.length}} / {{totalResults}}）
+  </view>
+
+  <view wx:if="{{!totalResults}}" class="empty-box paper-card">
+    <view class="eb-seal serif">空</view>
+    <view class="eb-title serif">暂未找到匹配的词条</view>
+    <view class="eb-sub">当前词库收录 132 个精品词条，您也可以调整筛选条件或试试下列词：</view>
+    <view class="eb-suggests">
+      <text class="eb-chip" data-word="高山流水" bindtap="tapSuggest">高山流水</text>
+      <text class="eb-chip" data-word="澄" bindtap="tapSuggest">澄</text>
+      <text class="eb-chip" data-word="chéng" bindtap="tapSuggest">chéng</text>
+      <text class="eb-chip" data-word="坚持" bindtap="tapSuggest">坚持</text>
+    </view>
+    <view class="btn-primary eb-reset" bindtap="resetAll">清空筛选重新查</view>
+  </view>
+</view>
